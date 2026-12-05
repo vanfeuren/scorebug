@@ -1097,24 +1097,24 @@ if(bws.length){var t2=team(s.t2.c,s.t2.n);h+='<div class="col" style="left:1580p
 if(!bats.length&&!bws.length)h+='<div class="line" style="top:600px">'+esc(s.toss||"")+'</div>';
 h+='<div class="gold" style="top:1250px">'+esc(s.t2.n)+" NEED "+tg+" RUNS"+(tb?" FROM "+tb+" BALLS":"")+'</div>';return h;}
 function innCol(s,k){var t=k==="1"?s.t1:s.t2,tm=team(t.c,t.n),c=tm.b1,l=[Math.min(255,c[0]+90),Math.min(255,c[1]+90),Math.min(255,c[2]+90)];return {name:t.n,code:t.c,col:"rgb("+l.join(",")+")",T:H.inn[k]};}
-function inns(s){var a=[innCol(s,"1")];if(s.inn2||s.ended)a.push(innCol(s,"2"));
-if(a.length===2&&cdist(team(s.t1.c,s.t1.n).b1,team(s.t2.c,s.t2.n).b1)<120)a[1].col="rgb(246,200,60)";return a.filter(function(x){return x.T.worm.length>1});}
+function wormPts(T,tm){/* v17: recorded points + real start/end; gaps (no live data) flagged */var fb=obls(tm&&tm.ov),fr=num(tm&&tm.r),fw=num(tm&&tm.w),P=[];(T.worm||[]).forEach(function(p){if(fb>0&&p[0]>fb)return;if(fb>0&&p[0]===fb&&(p[1]!==fr||p[2]!==fw))return;P.push(p.slice(0,3));});if(!P.length||P[0][0]>0)P.unshift([0,0,0]);var L=P[P.length-1];if(fb>0&&(L[0]<fb||L[1]!==fr||L[2]!==fw))P.push([fb,fr,fw]);var G=[];for(var i=1;i<P.length;i++)G.push(P[i][0]-P[i-1][0]>6);return {P:P,G:G};}function inns(s){var a=[innCol(s,"1")];if(s.inn2||s.ended)a.push(innCol(s,"2"));a.forEach(function(x,i){try{var w=wormPts(x.T,i?s.t2:s.t1);x.P=w.P;x.G=w.G;}catch(e_){x.P=x.T.worm;x.G=[];}});
+if(a.length===2&&cdist(team(s.t1.c,s.t1.n).b1,team(s.t2.c,s.t2.n).b1)<120)a[1].col="rgb(246,200,60)";return a.filter(function(x){return x.P.length>1&&x.P[x.P.length-1][0]>0});}
 function legend(a){return '<div class="lgd">'+a.map(function(x){return '<span><i style="background:'+x.col+'"></i>'+esc(x.name)+'</span>'}).join("")+'</div>';}
 function noData(t){return '<div class="top">'+t+'</div><div class="line" style="top:620px">BALL-BY-BALL DATA NOT RECORDED FOR THIS MATCH YET</div>';}
-function cardWorm(s){var a=inns(s);if(!a.length)return noData("THE WORM");var W=3000,Ht=1250,L=190,R=90,Tp=150,Bt=150,tot=s.tot||Math.max.apply(null,a.map(function(x){return Math.ceil(x.T.worm[x.T.worm.length-1][0]/6)}));
-var mx=Math.max.apply(null,a.map(function(x){return x.T.worm[x.T.worm.length-1][1]}).concat([s.target||0,20]));mx=Math.ceil(mx/20)*20;
+function cardWorm(s){var a=inns(s);if(!a.length)return noData("THE WORM");var W=3000,Ht=1250,L=190,R=90,Tp=150,Bt=150,tot=s.tot||Math.max.apply(null,a.map(function(x){return Math.ceil(x.P[x.P.length-1][0]/6)}));
+var mx=Math.max.apply(null,a.map(function(x){return x.P[x.P.length-1][1]}).concat([s.target||0,20]));mx=Math.ceil(mx/20)*20;
 var X=function(b){return L+(W-L-R)*b/(tot*6)},Y=function(r){return Ht-Bt-(Ht-Tp-Bt)*r/mx};
-var g='<svg width="'+W+'" height="'+Ht+'" viewBox="0 0 '+W+' '+Ht+'" font-family="Barlow Condensed,BC,sans-serif">';
+var anyGap=false;var g='<svg width="'+W+'" height="'+Ht+'" viewBox="0 0 '+W+' '+Ht+'" font-family="Barlow Condensed,BC,sans-serif">';
 for(var r=0;r<=mx;r+=20)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(r)+'" y2="'+Y(r)+'" stroke="rgba(255,255,255,.1)" stroke-width="2"/><text x="'+(L-24)+'" y="'+(Y(r)+14)+'" fill="rgb(190,195,210)" font-size="40" text-anchor="end">'+r+'</text>';
 var st=tot>20?5:tot>10?2:1;for(var o=0;o<=tot;o+=st)g+='<text x="'+X(o*6)+'" y="'+(Ht-Bt+60)+'" fill="rgb(190,195,210)" font-size="40" text-anchor="middle">'+o+'</text>';
 g+='<text x="'+((L+W-R)/2)+'" y="'+(Ht-24)+'" fill="rgb(222,176,64)" font-size="38" text-anchor="middle" letter-spacing="4">OVERS</text>';
 if(s.inn2&&s.target)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(s.target)+'" y2="'+Y(s.target)+'" stroke="rgb(222,176,64)" stroke-width="4" stroke-dasharray="18 14"/><text x="'+(L+20)+'" y="'+(Y(s.target)-16)+'" fill="rgb(222,176,64)" font-size="40" text-anchor="start">TARGET '+s.target+'</text>';
-a.forEach(function(x,ai){var pts=x.T.worm.map(function(p){return X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)}).join(" ");
-g+='<polyline points="'+pts+'" fill="none" stroke="'+x.col+'" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>';
-var lw=0;x.T.worm.forEach(function(p){if(p[2]>lw){for(var q=lw;q<p[2];q++)g+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="17" fill="rgb(225,35,50)" stroke="#fff" stroke-width="5"/>';lw=p[2];}});
-var e=x.T.worm[x.T.worm.length-1],nr=X(e[0])>W-R-260;g+='<text x="'+(nr?X(e[0])-20:X(e[0])+20)+'" y="'+(Y(e[1])+(ai?70:-30))+'" fill="'+x.col+'" font-size="54" font-weight="700" text-anchor="'+(nr?"end":"start")+'">'+e[1]+'/'+e[2]+'</text>';});
-return '<div class="top">THE WORM</div>'+legend(a)+g+'</svg>';}
-function cardBars(s){var a=inns(s);if(!a.length)return noData("RUNS PER OVER");var W=3000,Ht=1250,L=190,R=90,Tp=170,Bt=150,tot=s.tot||20,data=[],mx=12;
+a.forEach(function(x,ai){var P=x.P,run=[],flush=function(){if(run.length>1)g+='<polyline points="'+run.join(" ")+'" fill="none" stroke="'+x.col+'" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>';run=[];},xy=function(p){return X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)};
+for(var k=0;k<P.length;k++){if(k>0&&x.G[k-1]){flush();anyGap=true;g+='<line x1="'+X(P[k-1][0])+'" y1="'+Y(P[k-1][1])+'" x2="'+X(P[k][0])+'" y2="'+Y(P[k][1])+'" stroke="'+x.col+'" stroke-width="7" stroke-dasharray="4 22" stroke-linecap="round" opacity=".85"/>';run=[xy(P[k])];}else run.push(xy(P[k]));}flush();
+var lw=0;P.forEach(function(p,k){if(p[2]>lw){if(!(k>0&&x.G[k-1])){for(var q=lw;q<p[2];q++)g+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="17" fill="rgb(225,35,50)" stroke="#fff" stroke-width="5"/>';}lw=p[2];}});
+var e=x.P[x.P.length-1],nr=X(e[0])>W-R-260;g+='<text x="'+(nr?X(e[0])-20:X(e[0])+20)+'" y="'+(Y(e[1])+(ai?70:-30))+'" fill="'+x.col+'" font-size="54" font-weight="700" text-anchor="'+(nr?"end":"start")+'">'+e[1]+'/'+e[2]+'</text>';});
+return '<div class="top">THE WORM</div>'+legend(a)+g+(anyGap?'<text x="'+(W-R)+'" y="'+(Ht-24)+'" fill="rgb(150,156,175)" font-size="32" text-anchor="end">··· DOTTED = OVERS NOT CAPTURED LIVE</text>':'')+'</svg>';}
+function cardBars(s){var a=inns(s).filter(function(x){return x.T.worm.length>1});if(!a.length)return noData("RUNS PER OVER");var W=3000,Ht=1250,L=190,R=90,Tp=170,Bt=150,tot=s.tot||20,data=[],mx=12;
 a.forEach(function(x,i){data[i]=[];for(var n=1;n<=tot;n++){var o=overRuns(x.T,n);data[i][n]=o;if(o&&o.r>mx)mx=o.r;}
 var b=x.T.worm[x.T.worm.length-1][0];if(b%6&&b<tot*6){var n2=Math.floor(b/6)+1,st=x.T.ov[n2-1]||(n2===1?{r:0,w:0}:null);if(st){var e=x.T.worm[x.T.worm.length-1];data[i][n2]={r:e[1]-st.r,w:e[2]-st.w,part:true};if(e[1]-st.r>mx)mx=e[1]-st.r;}}});
 mx=Math.ceil((mx+2)/5)*5;var X=function(n){return L+(W-L-R)*(n-1)/tot},cw=(W-L-R)/tot,Y=function(r){return Ht-Bt-(Ht-Tp-Bt)*r/mx};
