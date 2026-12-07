@@ -703,7 +703,7 @@ if(!p||p.inn2!==s.inn2)return;
 var ok_="o"+(s.inn2?2:1)+MATCH;window.__opened=window.__opened||{};if(USESTATS&&STATS&&!window.__opened[ok_]&&obls(s.ov)>0&&obls(s.ov)<=3){window.__opened[ok_]=1;s.batters.forEach(function(b){if(!b.out)newBatter(s,b);});if(s.bowler)newBowler(s);}
 var byId={};p.batters.forEach(function(b){byId[b.id]=b});
 s.batters.forEach(function(b){var o=byId[b.id];if(o&&b.b!==o.b)striker=b.id;});
-try{if(OP.k===opKey(s)&&OP.st>=1)s.batters.forEach(function(b){var o=byId[b.id];if(o&&!b.out&&!OP.seen[b.id]&&o.b===0&&b.b>0&&p.wk===s.wk){newBatter(s,b,"OPENING BATTER");OP.seen[b.id]=1;}});}catch(e_){}
+try{window.__cd=window.__cd||{};window.__op1=window.__op1||{};var ok1_=opKey(s);window.__op1[ok1_]=window.__op1[ok1_]||{};[p,s].forEach(function(q){if(obls(q.ov)===0&&q.wk===0)q.batters.forEach(function(b){window.__op1[ok1_][b.id]=1;});});s.batters.forEach(function(b){var o=byId[b.id],ck_=ok1_+"_"+b.id;if(b.out||window.__cd[ck_]||OP.seen[b.id])return;if(b.b>0&&(!o||o.b===0)){window.__cd[ck_]=1;newBatter(s,b,window.__op1[ok1_][b.id]?"OPENING BATTER":"NEW BATTER");}});}catch(e_){}
 var line2=s.bat+" "+s.runs+"/"+s.wk+"  ·  "+s.ov+" OV";
 s.batters.forEach(function(b){var o=byId[b.id];if(!o)return;
 var nm=up(b.name)+"   "+b.r+(b.out?"":"*")+" ("+b.b+")";
@@ -711,7 +711,7 @@ var op=boundaryOpt(s,b);
 for(var i=o.x;i<b.x;i++)flyer("SIX",nm,line2,op);
 for(var j=o.f;j<b.f;j++)flyer("FOUR",nm,line2,op);});
 if(s.wk>p.wk){var lo=s.lastOut;flyer("WICKET",up(lo.name)+"   "+lo.r+" ("+lo.b+")",how(lo.how),wicketOpt(s,p,lo));}
-s.batters.forEach(function(b){if(!byId[b.id]&&b.b===0&&b.r===0)newBatter(s,b);});
+s.batters.forEach(function(b){if(!byId[b.id]&&b.b===0&&b.r===0&&!(obls(s.ov)===0&&s.wk===0)){window.__cd=window.__cd||{};var ck2_=opKey(s)+"_"+b.id;if(window.__cd[ck2_])return;window.__cd[ck2_]=1;newBatter(s,b,"NEW BATTER");}});
 if(s.bowler&&(!p.bowler||norm(p.bowler.name)!==norm(s.bowler.name)))newBowler(s);
 }
 /* ---------- ?team=NAME: wait for this team's match to appear on CricClubs, then switch to it ---------- */
